@@ -1,10 +1,10 @@
 import { createBrowserRouter, Outlet } from "react-router";
-
+import Signup from "../pages/Signup.jsx";
 
 const router = createBrowserRouter([
     {
         path: "/",
-        element: <p>Main Page</p>,
+        element: <Outlet />,
         children: [
             {
                 index: true,
@@ -16,7 +16,7 @@ const router = createBrowserRouter([
                 children: [
                     {
                         path: "register",
-                        element: <p>Register Page</p>,
+                        element: <Signup />,
                     },
                     {
                         path: "login",
