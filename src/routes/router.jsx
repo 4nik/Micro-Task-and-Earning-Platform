@@ -1,5 +1,6 @@
 import { createBrowserRouter, Outlet } from "react-router";
 import Signup from "../pages/Signup.jsx";
+import Signin from "../pages/Signin.jsx";
 
 const router = createBrowserRouter([
     {
@@ -20,7 +21,7 @@ const router = createBrowserRouter([
                     },
                     {
                         path: "login",
-                        element: <p>Login Page</p>,
+                        element: <Signin />,
                     },
                 ]
             }
