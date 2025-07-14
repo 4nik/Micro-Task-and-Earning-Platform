@@ -1,13 +1,12 @@
-import React, { useState } from 'react'
+import React, { useContext } from 'react'
 import { Button, TextInput } from 'flowbite-react'
 import { Link, useNavigate, useLocation } from 'react-router'
-// TODO: import AuthContext when implemented
+import AuthContext from '../context/AuthContext.js'
 import { toast } from 'react-toastify'
 import BgImage from '../assets/bg-login.png'
 
 const Signin = () => {
-  // TODO: replace with AuthContext values
-  const [loading, setLoading] = useState(false)
+  const { signIn, signInWithGoogle, loading } = useContext(AuthContext)
   const navigate = useNavigate()
   const location = useLocation()
   const from = location.state?.from?.pathname || '/'
@@ -18,20 +17,19 @@ const Signin = () => {
     const email = form.email.value
     const password = form.password.value
 
-    // simple validation
     if (!email || !password) {
       toast.error('Please fill in all fields')
       return
     }
 
-    // TODO: integrate with AuthContext signIn
-    setLoading(true)
-    
+    await signIn(email, password)
+    navigate(from, { replace: true })
   }
 
   const handleGoogleSignin = async () => {
-    // TODO: integrate Google sign-in
-    toast.info('Google sign-in coming soon')
+    await signInWithGoogle()
+    navigate(from, { replace: true })
+
   }
 
   return (

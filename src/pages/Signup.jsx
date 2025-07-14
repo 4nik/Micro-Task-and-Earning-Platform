@@ -1,22 +1,16 @@
-import React, { useState, useRef } from 'react'
+import React, { useRef, useContext } from 'react'
 import { Button, Label, TextInput, Select } from 'flowbite-react'
 import BgImage from '../assets/bg-login.png'
 import { Link, useNavigate, useLocation } from 'react-router'
-// TODO: When AuthContext is implemented, import and use it here
+import AuthContext from '../context/AuthContext.js'
 import { toast } from 'react-toastify'
 
 const Signup = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const from = location.state?.from?.pathname || '/'
-  const [loading, setLoading] = useState(false)
 
-  const signUp = async (email, password, displayName, photoURL, role) => {
-    // TODO: integrate with real authentication service
-    
-  }
-
-
+  const { signUp, loading } = useContext(AuthContext)
 
   const validatePassword = (password) => {
     if (password.length < 6) {
@@ -52,9 +46,7 @@ const Signup = () => {
     if (!validatePassword(password)) return
 
     try {
-      setLoading(true)
       await signUp(email, password, displayName, photoURL, role)
-      setLoading(false)
       navigate(from, { replace: true })
     } catch (error) {
       toast.error(error.message)
@@ -96,14 +88,14 @@ const Signup = () => {
             </div>
             <div className="w-1/2">
               <Label htmlFor="lastName" value="Last name" className="mb-2 block text-xs font-medium text-gray-300" />
-            <TextInput
+              <TextInput
                 id="lastName"
                 name="lastName"
                 placeholder="Doe"
-              required
+                required
                 sizing="lg"
                 className="bg-gray-800/60 pl-2 py-1 placeholder-gray-400 text-white text-base rounded-lg"
-            />
+              />
             </div>
           </div>
 
