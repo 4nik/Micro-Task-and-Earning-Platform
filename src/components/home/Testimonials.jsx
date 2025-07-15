@@ -12,7 +12,7 @@ const data = [
 ]
 
 const Testimonials = () => (
-  <section className="bg-base-200 py-16" data-theme="nord">
+  <section className="bg-base-200 py-16" >
     <h2 className="text-3xl font-bold text-center mb-10">What Users Say</h2>
     <Carousel
       autoPlay

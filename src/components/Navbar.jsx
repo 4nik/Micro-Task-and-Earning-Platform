@@ -94,7 +94,7 @@ const Navbar = () => {
           </>
         ) : (
           <>
-            <Link to="/auth/login" className="btn btn-sm btn-ghost text-pink-500 hover:text-pink-600">Login</Link>
+            <Link to="/auth/login" className="btn btn-sm btn-ghost  hover:text-green-500">Login</Link>
             <Link to="/auth/register" className="btn btn-sm btn-secondary text-white">Register</Link>
           </>
         )}

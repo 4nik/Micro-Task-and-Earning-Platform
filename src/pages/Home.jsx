@@ -13,6 +13,7 @@ const Home = () => (
     <ValueProps />
     <StatsCards />
     <Testimonials />
+    <CTAs />
   </>
 )
 
