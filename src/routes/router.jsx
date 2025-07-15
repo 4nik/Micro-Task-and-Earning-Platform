@@ -2,6 +2,7 @@ import { createBrowserRouter, Outlet } from "react-router";
 import Signup from "../pages/Signup.jsx";
 import Signin from "../pages/Signin.jsx";
 import MainLayout from "../layouts/MainLayout.jsx";
+import Home from "../pages/Home.jsx";
 
 const router = createBrowserRouter([
     {
@@ -10,7 +11,7 @@ const router = createBrowserRouter([
         children: [
             {
                 index: true,
-                element: <p>Home Page</p>,
+                element: <Home />,
             },
             {
                 path: "auth",
