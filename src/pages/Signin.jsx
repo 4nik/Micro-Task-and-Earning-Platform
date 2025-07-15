@@ -1,9 +1,11 @@
 import React, { useContext } from 'react'
-import { Button, TextInput } from 'flowbite-react'
 import { Link, useNavigate, useLocation } from 'react-router'
 import AuthContext from '../context/AuthContext.js'
 import { toast } from 'react-toastify'
 import BgImage from '../assets/bg-login.png'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faEnvelope, faLock } from '@fortawesome/free-solid-svg-icons'
+import { faGoogle } from '@fortawesome/free-brands-svg-icons'
 
 const Signin = () => {
   const { signIn, signInWithGoogle, loading } = useContext(AuthContext)
@@ -52,38 +54,42 @@ const Signin = () => {
         </p>
 
         <form className="mt-10 space-y-4" onSubmit={handleSignin}>
-          <div>
-            <TextInput
+          <div className="relative">
+            <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+              <FontAwesomeIcon icon={faEnvelope} />
+            </span>
+            <input
               id="email"
               name="email"
               type="email"
               placeholder="johndoe@hotmail.com"
               required
-              sizing="lg"
-              className="bg-gray-800/60 py-1 pl-2 placeholder-gray-400 text-white text-base rounded-lg"
+              className="input input-bordered w-full bg-gray-800/60 placeholder-gray-400 text-white text-base pl-10"
             />
           </div>
 
-          <div>
-            <TextInput
+          <div className="relative">
+            <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+              <FontAwesomeIcon icon={faLock} />
+            </span>
+            <input
               id="password"
               name="password"
               type="password"
               placeholder="********"
               required
-              sizing="lg"
-              className="bg-gray-800/60 py-1 pl-2 placeholder-gray-400 text-white text-base rounded-lg"
+              className="input input-bordered w-full bg-gray-800/60 placeholder-gray-400 text-white text-base pl-10"
             />
           </div>
 
           <div className="mt-8">
-            <Button
+            <button
               type="submit"
               disabled={loading}
-              className="w-full pl-4 cursor-pointer rounded-lg bg-gray-600/60 py-2 text-sm font-semibold"
+              className="btn w-full bg-gray-600/60 hover:bg-gray-600 text-white"
             >
               {loading ? 'Signing in...' : 'Sign in'}
-            </Button>
+            </button>
           </div>
         </form>
 
@@ -93,13 +99,13 @@ const Signin = () => {
           <span className="h-px flex-1 bg-gray-600" />
         </div>
 
-        <Button
-          color="light"
+        <button
+          type="button"
           onClick={handleGoogleSignin}
-          className="mx-auto flex w-full items-center justify-center gap-2 bg-gray-100 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+          className="btn btn-outline w-full flex items-center justify-center gap-2"
         >
-          <span className="text-red-500">G</span> Sign in with Google
-        </Button>
+          <FontAwesomeIcon icon={faGoogle} className="text-red-500" /> Sign in with Google
+        </button>
       </div>
     </div>
   )

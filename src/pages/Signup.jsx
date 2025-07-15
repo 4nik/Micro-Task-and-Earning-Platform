@@ -1,5 +1,6 @@
 import React, { useRef, useContext } from 'react'
-import { Button, Label, TextInput, Select } from 'flowbite-react'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faEnvelope, faLock, faImage } from '@fortawesome/free-solid-svg-icons'
 import BgImage from '../assets/bg-login.png'
 import { Link, useNavigate, useLocation } from 'react-router'
 import AuthContext from '../context/AuthContext.js'
@@ -75,91 +76,101 @@ const Signup = () => {
         <form ref={formRef} className="mt-10 space-y-4" onSubmit={handleSignup}>
           <div className="flex gap-4">
             <div className="w-1/2">
-              <Label htmlFor="firstName" value="First name" className="mb-2 block text-xs font-medium text-gray-300" />
-              <TextInput
+              <label htmlFor="firstName" className="mb-2 block text-xs font-medium text-gray-300">First name</label>
+              <input
                 id="firstName"
                 type="text"
                 name="firstName"
                 placeholder="John"
                 required
-                sizing="lg"
-                className="bg-gray-800/60 pl-2 py-1 placeholder-gray-400 text-white text-base rounded-lg"
+                className="input input-bordered w-full bg-gray-800/60 placeholder-gray-400 text-white text-base"
               />
             </div>
             <div className="w-1/2">
-              <Label htmlFor="lastName" value="Last name" className="mb-2 block text-xs font-medium text-gray-300" />
-              <TextInput
+              <label htmlFor="lastName" className="mb-2 block text-xs font-medium text-gray-300">Last name</label>
+              <input
                 id="lastName"
                 name="lastName"
                 placeholder="Doe"
                 required
-                sizing="lg"
-                className="bg-gray-800/60 pl-2 py-1 placeholder-gray-400 text-white text-base rounded-lg"
+                className="input input-bordered w-full bg-gray-800/60 placeholder-gray-400 text-white text-base"
               />
             </div>
           </div>
 
           <div>
-            <Label htmlFor="email" value="Email" className="mb-2 block text-xs font-medium text-gray-300" />
-            <TextInput
-              id="email"
-              type="email"
-              name="email"
-              placeholder="johndoe@hotmail.com"
-              required
-              sizing="lg"
-              className="bg-gray-800/60 pl-2 py-1 placeholder-gray-400 text-white text-base rounded-lg"
-            />
+            <label htmlFor="email" className="mb-2 block text-xs font-medium text-gray-300">Email</label>
+            <div className="relative">
+              <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+                <FontAwesomeIcon icon={faEnvelope} />
+              </span>
+              <input
+                id="email"
+                type="email"
+                name="email"
+                placeholder="johndoe@hotmail.com"
+                required
+                className="input input-bordered w-full bg-gray-800/60 placeholder-gray-400 text-white text-base"
+                style={{paddingLeft:'2.5rem'}}
+              />
+            </div>
           </div>
 
           <div>
-            <Label htmlFor="photoURL" value="Profile Picture URL" className="mb-2 block text-xs font-medium text-gray-300" />
-            <TextInput
-              id="photoURL"
-              name="photoURL"
-              placeholder="https://example.com/avatar.jpg"
-              required
-              sizing="lg"
-              className="bg-gray-800/60 pl-2 py-1 placeholder-gray-400 text-white text-base rounded-lg"
-            />
+            <label htmlFor="photoURL" className="mb-2 block text-xs font-medium text-gray-300">Profile Picture URL</label>
+            <div className="relative">
+              <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+                <FontAwesomeIcon icon={faImage} />
+              </span>
+              <input
+                id="photoURL"
+                name="photoURL"
+                placeholder="https://example.com/avatar.jpg"
+                required
+                className="input input-bordered w-full bg-gray-800/60 placeholder-gray-400 text-white text-base"
+                style={{paddingLeft:'2.5rem'}}
+              />
+            </div>
           </div>
 
           <div>
-            <Label htmlFor="password" value="Password" className="mb-2 block text-xs font-medium text-gray-300" />
-            <TextInput
-              id="password"
-              type="password"
-              name="password"
-              placeholder="********"
-              required
-              sizing="lg"
-              className="bg-gray-800/60 pl-2 py-1 placeholder-gray-400 text-white text-base rounded-lg"
-            />
+            <label htmlFor="password" className="mb-2 block text-xs font-medium text-gray-300">Password</label>
+            <div className="relative">
+              <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+                <FontAwesomeIcon icon={faLock} />
+              </span>
+              <input
+                id="password"
+                type="password"
+                name="password"
+                placeholder="********"
+                required
+                className="input input-bordered w-full bg-gray-800/60 placeholder-gray-400 text-white text-base pl-10"
+              />
+            </div>
           </div>
 
           <div>
-            <Label htmlFor="role" value="Select Role" className="mb-2 block text-xs font-medium text-gray-300" />
-            <Select
+            <label htmlFor="role" className="mb-2 block text-xs font-medium text-gray-300">Select Role</label>
+            <select
               id="role"
               name="role"
               required
-              sizing="lg"
-              color="gray"
-              className="bg-gray-800/60 pl-2 py-1 text-white text-base rounded-lg [&_option]:bg-gray-800 [&_option]:text-white [&_option:hover]:bg-gray-600"
+              className="select select-bordered w-full bg-gray-800/60 text-white text-base"
             >
               <option value="Worker">Worker</option>
               <option value="Buyer">Buyer</option>
-            </Select>
+            </select>
           </div>
 
           <div className="mt-8">
-            <Button
+            <button
               type="submit"
               disabled={loading}
-              className="w-full pl-4 cursor-pointer rounded-full bg-gray-600/60 py-2 text-sm font-semibold"
+              className="btn w-full bg-gray-600/60 hover:bg-gray-600 text-white"
             >
               {loading ? 'Creating...' : 'Create account'}
-            </Button>
+            </button>
           </div>
         </form>
       </div>
