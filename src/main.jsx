@@ -5,12 +5,15 @@ import App from './App.jsx'
 import { RouterProvider } from 'react-router'
 import router from './routes/router.jsx'
 import AuthProvider from './context/AuthProvider.jsx'
+import { DataProvider } from './context/DataProvider.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     {/* <App /> */}
     <AuthProvider>
-      <RouterProvider router={router} />
+      <DataProvider>
+        <RouterProvider router={router} />
+      </DataProvider>
     </AuthProvider>
   </StrictMode>,
 )

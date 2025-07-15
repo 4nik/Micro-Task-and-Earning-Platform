@@ -1,0 +1,57 @@
+import React, { useState, useContext } from 'react'
+import { toast } from 'react-toastify'
+import DataContext from '../../context/DataProvider.jsx'
+import { useNavigate } from 'react-router'
+
+const AddTask = () => {
+  const [form, setForm] = useState({
+    task_title: '',
+    task_detail: '',
+    required_workers: '',
+    payable_amount: '',
+    completion_date: '',
+    submission_info: '',
+    task_image_url: ''
+  })
+
+  const handleChange = e => {
+    setForm({ ...form, [e.target.name]: e.target.value })
+  }
+
+  const { coins, addTask } = useContext(DataContext)
+  const navigate = useNavigate()
+
+  const handleSubmit = e => {
+    e.preventDefault()
+    const { required_workers, payable_amount } = form
+    const total = (parseInt(required_workers) || 0) * (parseInt(payable_amount) || 0)
+    if (total > coins) {
+      toast.error('Not enough coins. Purchase Coin')
+      navigate('/dashboard/purchase')
+      return
+    }
+    const success = addTask({ ...form, required_workers: parseInt(required_workers) || 0, payable_amount: parseInt(payable_amount) || 0 }, total)
+    if (success) {
+      setForm({ task_title: '', task_detail: '', required_workers: '', payable_amount: '', completion_date: '', submission_info: '', task_image_url: '' })
+      navigate('/dashboard/my-tasks')
+    }
+  }
+
+  return (
+    <div className="max-w-xl mx-auto">
+      <h1 className="text-2xl font-bold mb-4">Add New Task</h1>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <input name="task_title" value={form.task_title} onChange={handleChange} placeholder="Task Title" className="input input-bordered w-full" />
+        <textarea name="task_detail" value={form.task_detail} onChange={handleChange} placeholder="Task Details" className="textarea textarea-bordered w-full"></textarea>
+        <input type="number" name="required_workers" value={form.required_workers} onChange={handleChange} placeholder="Required Workers" className="input input-bordered w-full" />
+        <input type="number" name="payable_amount" value={form.payable_amount} onChange={handleChange} placeholder="Payable Amount" className="input input-bordered w-full" />
+        <input type="date" name="completion_date" value={form.completion_date} onChange={handleChange} className="input input-bordered w-full" />
+        <input name="submission_info" value={form.submission_info} onChange={handleChange} placeholder="Submission Info" className="input input-bordered w-full" />
+        <input name="task_image_url" value={form.task_image_url} onChange={handleChange} placeholder="Task Image URL" className="input input-bordered w-full" />
+        <button className="btn btn-primary w-full">Add Task</button>
+      </form>
+    </div>
+  )
+}
+
+export default AddTask 
