@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react'
+import React, { useContext, useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
 import AuthContext from '../context/AuthContext'
 import logoImg from '../assets/micro-task-logo.png'
@@ -9,6 +9,15 @@ const Navbar = () => {
   const { user, logOut } = useContext(AuthContext)
   const navigate = useNavigate()
   const [coins] = useState(0) // TODO: replace with real data when backend ready
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 300)
+    }
+    window.addEventListener('scroll', onScroll)
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   const handleLogout = async () => {
     try {
@@ -29,7 +38,7 @@ const Navbar = () => {
         </>
       ) : (
         <>
-          <li><Link to="/auth/login">Login</Link></li>
+          <li><Link to="/auth/login" className="text-pink-500 hover:text-pink-600">Login</Link></li>
           <li><Link to="/auth/register">Register</Link></li>
         </>
       )}
@@ -38,7 +47,7 @@ const Navbar = () => {
   )
 
   return (
-    <div data-theme="dark"className="navbar bg-base-100 shadow-md sticky top-0 z-50">
+    <div className={`navbar bg-[#F8F5EF] text-gray-900 sticky top-0 z-50 transition-all duration-500 ease-out ${scrolled ? 'shadow-lg border border-gray-200 rounded-xl w-[96%] mx-auto mt-2' : 'shadow-sm border-b border-gray-200'}` }>
       <div className="navbar-start">
         <div className="dropdown lg:hidden">
           <label tabIndex={0} className="btn btn-ghost">
@@ -52,9 +61,8 @@ const Navbar = () => {
           </ul>
         </div>
 
-        <Link to="/" className="btn btn-ghost normal-case text-xl flex items-center gap-2">
-          <img src={logoImg} alt="Logo" className="w-8 h-8" />
-          MicroTaske
+        <Link to="/" className="flex items-center px-2">
+          <img src={logoImg} alt="Microtask logo" className="h-10 w-auto object-contain" />
         </Link>
       </div>
 
@@ -86,7 +94,7 @@ const Navbar = () => {
           </>
         ) : (
           <>
-            <Link to="/auth/login" className="btn btn-sm btn-ghost">Login</Link>
+            <Link to="/auth/login" className="btn btn-sm btn-ghost text-pink-500 hover:text-pink-600">Login</Link>
             <Link to="/auth/register" className="btn btn-sm btn-secondary text-white">Register</Link>
           </>
         )}
