@@ -1,12 +1,14 @@
 import React, { useContext } from 'react'
 import { Outlet, Link, NavLink } from 'react-router'
 import AuthContext from '../context/AuthContext'
+import DataContext from '../context/DataProvider.jsx'
 import logoImg from '../assets/micro-task-logo.png'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faBell } from '@fortawesome/free-solid-svg-icons'
 
 const DashboardLayout = () => {
     const { user } = useContext(AuthContext)
+    const { coins } = useContext(DataContext)
     // TODO: Determine role and replace with real backend role
     const role = user?.role || 'Buyer'
 
@@ -23,6 +25,7 @@ const DashboardLayout = () => {
             { to: '/dashboard/add-task', label: 'Add New Task' },
             { to: '/dashboard/my-tasks', label: 'My Tasks' },
             { to: '/dashboard/review', label: 'Task To Review' },
+            { to: '/dashboard/purchase', label: 'Purchase Coin' },
             { to: '/dashboard/payments', label: 'Payment History' }
         ],
         Admin: [
@@ -42,7 +45,7 @@ const DashboardLayout = () => {
                     <h2 className="font-bold text-lg">Dashboard</h2>
                 </div>
                 <div className="ml-auto flex items-center gap-4 text-sm">
-                    <span className="font-medium">Coins: 0</span>
+                    <span className="font-medium">Coins: {coins}</span>
                     <button className="btn btn-ghost btn-circle">
                         <FontAwesomeIcon icon={faBell} />
                     </button>

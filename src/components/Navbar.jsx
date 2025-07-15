@@ -1,6 +1,7 @@
 import React, { useContext, useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
 import AuthContext from '../context/AuthContext'
+import DataContext from '../context/DataProvider.jsx'
 import logoImg from '../assets/micro-task-logo.png'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faBars, faCoins } from '@fortawesome/free-solid-svg-icons'
@@ -8,7 +9,7 @@ import { faBars, faCoins } from '@fortawesome/free-solid-svg-icons'
 const Navbar = () => {
   const { user, logOut } = useContext(AuthContext)
   const navigate = useNavigate()
-  const [coins] = useState(0) // TODO: replace with real data when backend ready
+  const { coins } = useContext(DataContext)
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
@@ -47,7 +48,7 @@ const Navbar = () => {
   )
 
   return (
-    <div className={`navbar bg-[#F8F5EF] text-gray-900 sticky top-0 z-50 transition-all duration-500 ease-out ${scrolled ? 'shadow-lg border border-gray-200 rounded-xl w-[96%] mx-auto mt-2' : 'shadow-sm border-b border-gray-200'}` }>
+    <div className={`navbar bg-[#F8F5EF] text-gray-900 sticky top-0 z-50 transition-all duration-500 ease-out ${scrolled ? 'shadow-lg border border-gray-200 rounded-xl w-[96%] mx-auto mt-2' : 'shadow-sm border-b border-gray-200'}`}>
       <div className="navbar-start">
         <div className="dropdown lg:hidden">
           <label tabIndex={0} className="btn btn-ghost">
