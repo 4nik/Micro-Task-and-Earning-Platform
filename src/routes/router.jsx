@@ -4,6 +4,7 @@ import Signin from "../pages/Signin.jsx";
 import MainLayout from "../layouts/MainLayout.jsx";
 import Home from "../pages/Home.jsx";
 import DashboardLayout from "../layouts/DashboardLayout.jsx";
+import BuyerHome from "../pages/dashboard/BuyerHome.jsx";
 
 const router = createBrowserRouter([
     {
@@ -36,7 +37,7 @@ const router = createBrowserRouter([
         children: [
             {
                 index: true,
-                Component: () => <div>BuyerHome</div>,
+                Component: BuyerHome,
             },
             {
                 path: "add-task",
