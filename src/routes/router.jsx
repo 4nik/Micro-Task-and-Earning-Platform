@@ -3,32 +3,47 @@ import Signup from "../pages/Signup.jsx";
 import Signin from "../pages/Signin.jsx";
 import MainLayout from "../layouts/MainLayout.jsx";
 import Home from "../pages/Home.jsx";
+import DashboardLayout from "../layouts/DashboardLayout.jsx";
 
 const router = createBrowserRouter([
     {
         path: "/",
-        element: <MainLayout />,
+        Component: MainLayout,
         children: [
             {
                 index: true,
-                element: <Home />,
+                Component: Home,
             },
             {
                 path: "auth",
-                element: <Outlet />,
+                Component: Outlet,
                 children: [
                     {
                         path: "register",
-                        element: <Signup />,
+                        Component: Signup,
                     },
                     {
                         path: "login",
-                        element: <Signin />,
+                        Component: Signin,
                     },
-                ]
-            }
-        ]
-    }
+                ],
+            },
+        ],
+    },
+    {
+        path: "/dashboard",
+        Component: DashboardLayout,
+        children: [
+            {
+                index: true,
+                Component: () => <div>BuyerHome</div>,
+            },
+            {
+                path: "add-task",
+                Component: () => <div>AddTask</div>,
+            },
+        ],
+    },
 ])
 
 export default router;
