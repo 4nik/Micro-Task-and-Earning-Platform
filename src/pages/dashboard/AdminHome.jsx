@@ -1,17 +1,21 @@
-import React, { useEffect, useState, useContext } from 'react'
-import DataContext from '../../context/DataProvider.jsx'
+import React, { useEffect, useState } from 'react'
+import useAxiosSecure from '../../hooks/useAxiosSecure'
 
 const AdminHome = () => {
-  const { payments } = useContext(DataContext)
+  const axiosSecure = useAxiosSecure()
   const [stats, setStats] = useState({ workers: 0, buyers: 0, totalCoins: 0, totalPayments: 0 })
 
   useEffect(() => {
-    const allUsers = JSON.parse(localStorage.getItem('all_users') || '[]')
-    const workers = allUsers.filter(u => u.role === 'Worker').length
-    const buyers = allUsers.filter(u => u.role === 'Buyer').length
-    const totalCoins = allUsers.reduce((sum, u) => sum + (u.coins || 0), 0)
-    setStats({ workers, buyers, totalCoins, totalPayments: payments.length })
-  }, [payments])
+    const fetchStats = async () => {
+      try {
+        const res = await axiosSecure.get('/admin/stats')
+        setStats(res.data)
+      } catch (err) {
+        console.error(err)
+      }
+    }
+    fetchStats()
+  }, [])
 
   return (
     <div>
