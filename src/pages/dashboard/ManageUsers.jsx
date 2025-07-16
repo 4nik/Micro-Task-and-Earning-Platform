@@ -20,7 +20,7 @@ const ManageUsers = () => {
   }, [])
 
   const removeUser = (uid) => {
-    const updated = users.filter(u => u.uid !== uid)
+    const updated = users.filter(u => u._id !== uid)
     setUsers(updated)
     // TODO: call backend to delete user (placeholder)
     axiosSecure.delete(`/users/${uid}`).catch(() => { })
@@ -28,7 +28,7 @@ const ManageUsers = () => {
   }
 
   const handleRoleChange = (uid, newRole) => {
-    const updated = users.map(u => u.uid === uid ? { ...u, role: newRole } : u)
+    const updated = users.map(u => u._id === uid ? { ...u, role: newRole } : u)
     setUsers(updated)
     axiosSecure.patch(`/users/${uid}/role`, { role: newRole }).catch(() => { })
     toast.success('Role updated')
@@ -52,21 +52,21 @@ const ManageUsers = () => {
           </thead>
           <tbody>
             {users.map((u, idx) => (
-              <tr key={u.uid}>
+              <tr key={u._id}>
                 <td>{idx + 1}</td>
                 <td><img src={u.photoURL} alt="avatar" className="w-8 h-8 rounded-full" /></td>
                 <td>{u.displayName}</td>
                 <td>{u.email}</td>
                 <td>{u.coins}</td>
                 <td>
-                  <select value={u.role} onChange={(e) => handleRoleChange(u.uid, e.target.value)} className="select select-xs">
-                    <option value="Admin">Admin</option>
-                    <option value="Buyer">Buyer</option>
-                    <option value="Worker">Worker</option>
+                  <select value={u.role} onChange={(e) => handleRoleChange(u._id, e.target.value)} className="select select-xs">
+                    <option value="admin">admin</option>
+                    <option value="buyer">buyer</option>
+                    <option value="worker">worker</option>
                   </select>
                 </td>
                 <td>
-                  <button onClick={() => removeUser(u.uid)} className="btn btn-error btn-xs">Remove</button>
+                  <button onClick={() => removeUser(u._id)} className="btn btn-error btn-xs">Remove</button>
                 </td>
               </tr>
             ))}
