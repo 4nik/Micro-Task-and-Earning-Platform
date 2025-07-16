@@ -1,9 +1,32 @@
-import React, { useContext } from 'react'
-import DataContext from '../../context/DataProvider.jsx'
+import React, { useEffect, useState } from 'react'
+import useAxiosSecure from '../../hooks/useAxiosSecure'
+import { toast } from 'react-toastify'
 
 const WithdrawRequests = () => {
-  const { withdrawals, approveWithdrawal } = useContext(DataContext)
-  const pending = withdrawals.filter(w => w.status === 'pending')
+  const axiosSecure = useAxiosSecure()
+  const [pending, setPending] = useState([])
+
+  useEffect(() => {
+    const fetchWithdrawals = async () => {
+      try {
+        const res = await axiosSecure.get('/withdrawals')
+        setPending(res.data)
+      } catch (err) {
+        console.error(err)
+      }
+    }
+    fetchWithdrawals()
+  }, [])
+
+  const approve = async (id) => {
+    try {
+      await axiosSecure.patch(`/withdrawals/${id}/approve`)
+      setPending(prev => prev.filter(w => w._id !== id))
+      toast.success('Withdrawal approved')
+    } catch (err) {
+      toast.error('Failed')
+    }
+  }
 
   return (
     <div>
@@ -22,14 +45,14 @@ const WithdrawRequests = () => {
           </thead>
           <tbody>
             {pending.map((req, idx) => (
-              <tr key={req.id}>
+              <tr key={req._id}>
                 <td>{idx + 1}</td>
-                <td>{req.uid || 'Unknown'}</td>
+                <td>{req.email || 'Unknown'}</td>
                 <td>{req.coins}</td>
                 <td>{new Date(req.date).toLocaleString()}</td>
                 <td className="capitalize">{req.status}</td>
                 <td>
-                  <button onClick={() => approveWithdrawal(req.id)} className="btn btn-success btn-xs">Payment Success</button>
+                  <button onClick={() => approve(req._id)} className="btn btn-success btn-xs">Payment Success</button>
                 </td>
               </tr>
             ))}
