@@ -40,17 +40,22 @@ const Signup = () => {
     const photoURL = form.photoURL.value
     const email = form.email.value
     const password = form.password.value
-    const role = form.role.value
+    const selectedRole = form.role.value
 
     const displayName = `${firstName} ${lastName}`.trim()
 
     if (!validatePassword(password)) return
 
     try {
-      const cred = await signUp(email, password, displayName, photoURL, role)
+      const cred = await signUp(email, password, displayName, photoURL, selectedRole)
       // TODO: replace with backend
       if (cred?.user?.uid) {
-        localStorage.setItem(`role_${cred.user.uid}`, role)
+        // POST to backend placeholder
+        fetch('https://jsonplaceholder.typicode.com/users', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, role: selectedRole, created_at: new Date().toISOString() })
+        }).catch(() => { })
       }
       navigate(from, { replace: true })
     } catch (error) {
