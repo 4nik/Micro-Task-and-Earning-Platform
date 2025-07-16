@@ -12,9 +12,8 @@ import {
     sendPasswordResetEmail,
 } from "firebase/auth";
 import { toast } from "react-toastify";
-
-// TODO: Replace with backend base url when available
-const BASE_URL = undefined;
+import { getJwt } from '../api/getJwt'
+import axios from 'axios'
 
 
 const AuthProvider = ({ children }) => {
@@ -40,6 +39,10 @@ const AuthProvider = ({ children }) => {
             await updateProfile(auth.currentUser, { displayName, photoURL });
 
             setUser(auth.currentUser);
+            await getJwt(email);
+            try {
+                await axios.post(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/users`, { email, displayName, photoURL, role: role.toLowerCase() }, { withCredentials: true })
+            } catch { }
             toast.success("Account created successfully");
             return result;
         } catch (error) {
@@ -54,6 +57,7 @@ const AuthProvider = ({ children }) => {
         setLoading(true);
         try {
             const result = await signInWithEmailAndPassword(auth, email, password);
+            await getJwt(email);
             setLoading(false);
             toast.success('Logged in successfully');
             return result;
@@ -68,6 +72,7 @@ const AuthProvider = ({ children }) => {
         setLoading(true);
         try {
             const result = await signInWithPopup(auth, googleProvider);
+            await getJwt(result.user.email);
             setLoading(false);
             toast.success('Logged in with Google successfully');
             return result;
@@ -126,6 +131,10 @@ const AuthProvider = ({ children }) => {
         const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
             setUser(currentUser);
             setLoading(false);
+
+            if (currentUser?.email) {
+                await getJwt(currentUser.email);
+            }
         });
         return () => unsubscribe();
     }, [])
