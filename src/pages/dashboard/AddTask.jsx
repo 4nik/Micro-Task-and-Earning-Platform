@@ -1,7 +1,8 @@
 import React, { useState, useContext } from 'react'
 import { toast } from 'react-toastify'
-import DataContext from '../../context/DataProvider.jsx'
 import { useNavigate } from 'react-router'
+import useAxiosSecure from '../../hooks/useAxiosSecure'
+import AuthContext from '../../context/AuthContext'
 
 const AddTask = () => {
   const [form, setForm] = useState({
@@ -13,15 +14,16 @@ const AddTask = () => {
     submission_info: '',
     task_image_url: ''
   })
-
+  const [loading, setLoading] = useState(false)
   const handleChange = e => {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
-
-  const { coins, addTask } = useContext(DataContext)
+  const axiosSecure = useAxiosSecure()
+  const { user } = useContext(AuthContext)
   const navigate = useNavigate()
+  const coins = parseInt(localStorage.getItem('coins') || '0')
 
-  const handleSubmit = e => {
+  const handleSubmit = async e => {
     e.preventDefault()
     const { required_workers, payable_amount } = form
     const total = (parseInt(required_workers) || 0) * (parseInt(payable_amount) || 0)
@@ -30,10 +32,25 @@ const AddTask = () => {
       navigate('/dashboard/purchase')
       return
     }
-    const success = addTask({ ...form, required_workers: parseInt(required_workers) || 0, payable_amount: parseInt(payable_amount) || 0 }, total)
-    if (success) {
+    setLoading(true)
+    try {
+      const res = await axiosSecure.post('/tasks', {
+        ...form,
+        required_workers: parseInt(form.required_workers) || 0,
+        payable_amount: parseInt(form.payable_amount) || 0,
+        buyer_email: user?.email,
+        buyer_name: user?.displayName,
+        cost: total
+      })
+      // update coins in localStorage/UI
+      localStorage.setItem('coins', (coins - total).toString())
+      toast.success('Task added')
       setForm({ task_title: '', task_detail: '', required_workers: '', payable_amount: '', completion_date: '', submission_info: '', task_image_url: '' })
       navigate('/dashboard/my-tasks')
+    } catch (err) {
+      toast.error('Failed to add task')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -48,7 +65,7 @@ const AddTask = () => {
         <input type="date" name="completion_date" value={form.completion_date} onChange={handleChange} className="input input-bordered w-full" />
         <input name="submission_info" value={form.submission_info} onChange={handleChange} placeholder="Submission Info" className="input input-bordered w-full" />
         <input name="task_image_url" value={form.task_image_url} onChange={handleChange} placeholder="Task Image URL" className="input input-bordered w-full" />
-        <button className="btn btn-primary w-full">Add Task</button>
+        <button className="btn btn-primary w-full" disabled={loading}>{loading ? 'Adding...' : 'Add Task'}</button>
       </form>
     </div>
   )
