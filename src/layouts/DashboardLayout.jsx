@@ -1,6 +1,7 @@
 import React, { useContext } from 'react'
 import { Outlet, Link, NavLink } from 'react-router'
 import AuthContext from '../context/AuthContext'
+import useUserRole from '../hooks/useUserRole'
 import DataContext from '../context/DataProvider.jsx'
 import logoImg from '../assets/micro-task-logo.png'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -9,9 +10,13 @@ import { faBell } from '@fortawesome/free-solid-svg-icons'
 const DashboardLayout = () => {
     const { user } = useContext(AuthContext)
     const { coins } = useContext(DataContext)
-    // TODO: replace with backend
-    const storedRole = user ? localStorage.getItem(`role_${user.uid}`) : null
-    const role = storedRole || user?.role || 'Buyer'
+    const { role: fetchedRole, roleLoading } = useUserRole()
+    const stored = localStorage.getItem('current_role') || 'buyer'
+    const role = fetchedRole || stored
+
+    if (roleLoading) {
+        return <span className="loading loading-spinner loading-lg"></span>
+    }
 
     const navItems = {
         Worker: [
@@ -31,11 +36,13 @@ const DashboardLayout = () => {
         Admin: [
             { to: '/dashboard', label: 'Home' },
             { to: '/dashboard/manage-users', label: 'Manage Users' },
-            { to: '/dashboard/manage-tasks', label: 'Manage Tasks' }
+            { to: '/dashboard/manage-tasks', label: 'Manage Tasks' },
+            { to: '/dashboard/withdraw-requests', label: 'Withdraw Requests' }
         ]
     }
 
-    const links = navItems[role]
+    const formattedRole = role.charAt(0).toUpperCase() + role.slice(1)
+    const links = navItems[formattedRole] || navItems['Buyer']
 
     return (
         <div className="min-h-screen flex flex-col" data-theme="light">
