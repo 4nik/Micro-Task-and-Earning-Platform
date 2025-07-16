@@ -1,33 +1,49 @@
-import React, { useContext, useState } from 'react'
+import React, { useState, useEffect, useContext } from 'react'
 import { useParams, useNavigate } from 'react-router'
-import DataContext from '../../context/DataProvider.jsx'
 import AuthContext from '../../context/AuthContext'
+import useAxiosSecure from '../../hooks/useAxiosSecure'
+import { toast } from 'react-toastify'
 
 const TaskDetails = () => {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { tasks, addSubmission } = useContext(DataContext)
   const { user } = useContext(AuthContext)
-  const task = tasks.find(t => t.id === id)
+  const axiosSecure = useAxiosSecure()
+  const [task, setTask] = useState(null)
   const [details, setDetails] = useState('')
 
-  if (!task) return <p>Task not found.</p>
+  useEffect(() => {
+    const fetchTask = async () => {
+      try {
+        const res = await axiosSecure.get(`/tasks/${id}`)
+        setTask(res.data)
+      } catch (err) { console.error(err) }
+    }
+    fetchTask()
+  }, [id])
 
-  const handleSubmit = e => {
+  if (!task) return <p>Loading...</p>
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (!details.trim()) return
-    addSubmission({
-      taskId: task.id,
-      task_title: task.task_title,
-      payable_amount: task.payable_amount,
-      worker_email: user?.email,
-      worker_name: user?.displayName,
-      buyer_name: task.buyer_name || 'Unknown',
-      buyer_email: task.buyer_email || '',
-      submission_details: details,
-      current_date: new Date().toISOString()
-    })
-    navigate('/dashboard/my-submissions')
+    try {
+      await axiosSecure.post('/submissions', {
+        taskId: task._id,
+        task_title: task.task_title,
+        payable_amount: task.payable_amount,
+        worker_email: user?.email,
+        worker_name: user?.displayName,
+        buyer_name: task.buyer_name || 'Unknown',
+        buyer_email: task.buyer_email || '',
+        submission_details: details,
+        current_date: new Date().toISOString()
+      })
+      toast.success('Submission sent')
+      navigate('/dashboard/my-submissions')
+    } catch(err){
+      toast.error('Failed to submit')
+    }
   }
 
   return (
