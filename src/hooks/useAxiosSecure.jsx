@@ -4,22 +4,15 @@ import { useContext } from 'react'
 import AuthContext from '../context/AuthContext'
 
 const axiosSecure = axios.create({
-  baseURL: 'https://jsonplaceholder.typicode.com', // placeholder base
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
+  withCredentials: true,
 })
 
 const useAxiosSecure = () => {
   const navigate = useNavigate()
   const { user, logOut } = useContext(AuthContext)
 
-  axiosSecure.interceptors.request.use(
-    async (config) => {
-      if (user && user.accessToken) {
-        config.headers.Authorization = `Bearer ${user.accessToken}`
-      }
-      return config
-    },
-    (error) => Promise.reject(error),
-  )
+  // No Authorization header; backend uses httpOnly cookie
 
   axiosSecure.interceptors.response.use(
     (res) => res,
