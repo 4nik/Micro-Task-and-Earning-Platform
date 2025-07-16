@@ -1,8 +1,32 @@
-import React, { useContext } from 'react'
-import DataContext from '../../context/DataProvider.jsx'
+import React, { useEffect, useState } from 'react'
+import useAxiosSecure from '../../hooks/useAxiosSecure'
+import { toast } from 'react-toastify'
 
 const ManageTasks = () => {
-  const { tasks, deleteTask } = useContext(DataContext)
+  const axiosSecure = useAxiosSecure()
+  const [tasks, setTasks] = useState([])
+
+  useEffect(() => {
+    const fetchTasks = async () => {
+      try {
+        const res = await axiosSecure.get('/tasks')
+        setTasks(res.data)
+      } catch (err) {
+        console.error(err)
+      }
+    }
+    fetchTasks()
+  }, [])
+
+  const deleteTask = async (id) => {
+    try {
+      await axiosSecure.delete(`/tasks/${id}`)
+      setTasks(prev => prev.filter(t => t._id !== id))
+      toast.success('Task deleted')
+    } catch (err) {
+      toast.error('Failed to delete task')
+    }
+  }
 
   return (
     <div>
@@ -21,14 +45,14 @@ const ManageTasks = () => {
           </thead>
           <tbody>
             {tasks.map((t, idx) => (
-              <tr key={t.id}>
+              <tr key={t._id}>
                 <td>{idx + 1}</td>
                 <td>{t.title || t.name}</td>
                 <td>{t.category || 'N/A'}</td>
                 <td>{t.required_workers}</td>
                 <td>{t.payable_amount}</td>
                 <td>
-                  <button onClick={() => deleteTask(t.id)} className="btn btn-error btn-xs">Delete</button>
+                  <button onClick={() => deleteTask(t._id)} className="btn btn-error btn-xs">Delete</button>
                 </td>
               </tr>
             ))}
