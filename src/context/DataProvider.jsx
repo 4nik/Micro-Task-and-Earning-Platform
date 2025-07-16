@@ -9,12 +9,14 @@ const DataProvider = ({ children }) => {
     const [tasks, setTasks] = useState(() => JSON.parse(localStorage.getItem('tasks') || '[]'))
     const [submissions, setSubmissions] = useState(() => JSON.parse(localStorage.getItem('submissions') || '[]'))
     const [payments, setPayments] = useState(() => JSON.parse(localStorage.getItem('payments') || '[]'))
+    const [withdrawals, setWithdrawals] = useState(() => JSON.parse(localStorage.getItem('withdrawals') || '[]'))
 
     // TODO: Replace with real backend
     useEffect(() => { localStorage.setItem('coins', coins) }, [coins])
     useEffect(() => { localStorage.setItem('tasks', JSON.stringify(tasks)) }, [tasks])
     useEffect(() => { localStorage.setItem('submissions', JSON.stringify(submissions)) }, [submissions])
     useEffect(() => { localStorage.setItem('payments', JSON.stringify(payments)) }, [payments])
+    useEffect(() => { localStorage.setItem('withdrawals', JSON.stringify(withdrawals)) }, [withdrawals])
 
     // TODO: Replace with real backend
     const uid = () => Date.now().toString()
@@ -65,8 +67,27 @@ const DataProvider = ({ children }) => {
         }, 1000)
     }
 
+    const addSubmission = (submission) => {
+        setSubmissions(prev => [...prev, { id: uid(), status: 'pending', ...submission }])
+        // decrease required_workers by 1 on task
+        setTasks(prev => prev.map(t => t.id === submission.taskId ? { ...t, required_workers: Math.max((t.required_workers || 1) - 1, 0) } : t))
+        toast.success('Submission sent')
+    }
+
+    const withdrawCoins = (req) => {
+        const { coins: c } = req
+        if (c > coins || c < 200) {
+            toast.error('Invalid withdrawal amount')
+            return false
+        }
+        setCoins(prev => prev - c)
+        setWithdrawals(prev => [...prev, { id: uid(), status: 'pending', date: new Date().toISOString(), ...req }])
+        toast.success('Withdrawal request submitted')
+        return true
+    }
+
     return (
-        <DataContext.Provider value={{ coins, tasks, submissions, payments, addTask, updateTask, deleteTask, approveSubmission, rejectSubmission, purchaseCoins }}>
+        <DataContext.Provider value={{ coins, tasks, submissions, payments, withdrawals, addTask, updateTask, deleteTask, addSubmission, approveSubmission, rejectSubmission, purchaseCoins, withdrawCoins }}>
             {children}
         </DataContext.Provider>
     )

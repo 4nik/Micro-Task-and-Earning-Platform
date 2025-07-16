@@ -10,6 +10,11 @@ import MyTasks from "../pages/dashboard/MyTasks.jsx";
 import ReviewSubmissions from "../pages/dashboard/ReviewSubmissions.jsx";
 import PurchaseCoins from "../pages/dashboard/PurchaseCoins.jsx";
 import PaymentHistory from "../pages/dashboard/PaymentHistory.jsx";
+import WorkerHome from "../pages/dashboard/WorkerHome.jsx";
+import TaskList from "../pages/dashboard/TaskList.jsx";
+import TaskDetails from "../pages/dashboard/TaskDetails.jsx";
+import MySubmissions from "../pages/dashboard/MySubmissions.jsx";
+import Withdrawals from "../pages/dashboard/Withdrawals.jsx";
 
 const router = createBrowserRouter([
     {
@@ -40,6 +45,7 @@ const router = createBrowserRouter([
         path: "/dashboard",
         Component: DashboardLayout,
         children: [
+            // Buyer routes
             {
                 index: true,
                 Component: BuyerHome,
@@ -63,6 +69,28 @@ const router = createBrowserRouter([
             {
                 path: "payments",
                 Component: PaymentHistory,
+            },
+
+            // Worker routes
+            {
+                path: "worker-home",
+                Component: WorkerHome,
+            },
+            {
+                path: "task-list",
+                Component: TaskList,
+            },
+            {
+                path: "task/:id",
+                Component: TaskDetails,
+            },
+            {
+                path: "my-submissions",
+                Component: MySubmissions,
+            },
+            {
+                path: "withdrawals",
+                Component: Withdrawals,
             },
         ],
     },

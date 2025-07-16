@@ -9,16 +9,16 @@ import { faBell } from '@fortawesome/free-solid-svg-icons'
 const DashboardLayout = () => {
     const { user } = useContext(AuthContext)
     const { coins } = useContext(DataContext)
-    // TODO: Determine role and replace with real backend role
-    const role = user?.role || 'Buyer'
+    // TODO: replace with backend
+    const storedRole = user ? localStorage.getItem(`role_${user.uid}`) : null
+    const role = storedRole || user?.role || 'Buyer'
 
     const navItems = {
         Worker: [
-            { to: '/dashboard', label: 'Home' },
-            { to: '/dashboard/tasks', label: 'Task List' },
-            { to: '/dashboard/submissions', label: 'My Submissions' },
-            { to: '/dashboard/withdrawals', label: 'Withdrawals' },
-            { to: '/dashboard/payments', label: 'Payment History' }
+            { to: '/dashboard/worker-home', label: 'Home' },
+            { to: '/dashboard/task-list', label: 'Task List' },
+            { to: '/dashboard/my-submissions', label: 'My Submissions' },
+            { to: '/dashboard/withdrawals', label: 'Withdrawals' }
         ],
         Buyer: [
             { to: '/dashboard', label: 'Home' },

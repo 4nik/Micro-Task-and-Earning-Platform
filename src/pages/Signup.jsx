@@ -47,7 +47,11 @@ const Signup = () => {
     if (!validatePassword(password)) return
 
     try {
-      await signUp(email, password, displayName, photoURL, role)
+      const cred = await signUp(email, password, displayName, photoURL, role)
+      // TODO: replace with backend
+      if (cred?.user?.uid) {
+        localStorage.setItem(`role_${cred.user.uid}`, role)
+      }
       navigate(from, { replace: true })
     } catch (error) {
       toast.error(error.message)
