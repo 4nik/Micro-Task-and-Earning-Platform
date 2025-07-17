@@ -6,7 +6,7 @@ import { toast } from 'react-toastify'
 const DataContext = createContext(null)
 
 const DataProvider = ({ children }) => {
-  const { user } = useContext(AuthContext)
+  const { user, loading: authLoading } = useContext(AuthContext)
   const axiosSecure = useAxiosSecure()
 
   const [coins, setCoins] = useState(0)
@@ -17,23 +17,45 @@ const DataProvider = ({ children }) => {
 
 
   useEffect(() => {
-    if (!user?.email) return
+    // Wait until the auth state is fully resolved and JWT cookie has been issued
+    if (authLoading || !user?.email) return
 
     const load = async () => {
       try {
-        const [usersRes, tasksRes, payRes] = await Promise.all([
-          axiosSecure.get('/users'),
+        const [userRes, tasksRes, payRes, buyerSubsRes, workerSubsRes] = await Promise.allSettled([
+          axiosSecure.get(`/users?email=${user.email}`),
           axiosSecure.get('/tasks'),
-          axiosSecure.get(`/payments/${user.email}`)
+          axiosSecure.get(`/payments/${user.email}`),
+          axiosSecure.get(`/submissions/buyer/${user.email}`),
+          axiosSecure.get(`/submissions/worker/${user.email}`),
         ])
-        const me = usersRes.data.find(u => u.email === user.email)
-        setCoins(me?.coins || 0)
-        setTasks(tasksRes.data.filter(t => t.buyer_email === user.email))
-        setPayments(payRes.data)
+
+        if (userRes.status === 'fulfilled') {
+          const me = Array.isArray(userRes.value.data) ? userRes.value.data[0] : userRes.value.data
+          setCoins(me?.coins || 0)
+          if (me?.role) {
+            localStorage.setItem('current_role', me.role)
+          }
+          localStorage.setItem('coins', (me?.coins || 0).toString())
+        }
+
+        if (tasksRes.status === 'fulfilled') {
+          setTasks(tasksRes.value.data.filter(t => t.buyer_email === user.email))
+        }
+
+        if (payRes.status === 'fulfilled') {
+          setPayments(payRes.value.data)
+        }
+
+        if (buyerSubsRes.status === 'fulfilled' || workerSubsRes.status === 'fulfilled') {
+          const buyerSubs = buyerSubsRes.status === 'fulfilled' ? buyerSubsRes.value.data : []
+          const workerSubs = workerSubsRes.status === 'fulfilled' ? workerSubsRes.value.data : []
+          setSubmissions([...buyerSubs, ...workerSubs])
+        }
       } catch (err) { console.error(err) }
     }
     load()
-  }, [user?.email])
+  }, [user?.email, authLoading])
 
   const addTask = async (task) => {
     try {
@@ -66,8 +88,18 @@ const DataProvider = ({ children }) => {
       toast.success('Submission sent')
     } catch { toast.error('Failed') }
   }
-  const approveSubmission = (id) => axiosSecure.patch(`/submissions/${id}/status`, { status: 'approved' })
-  const rejectSubmission = (id) => axiosSecure.patch(`/submissions/${id}/status`, { status: 'rejected' })
+  const approveSubmission = async (id) => {
+    try {
+      await axiosSecure.patch(`/submissions/${id}/status`, { status: 'approved' })
+      setSubmissions(prev => prev.map(s => s._id === id ? { ...s, status: 'approved' } : s))
+    } catch { toast.error('Failed') }
+  }
+  const rejectSubmission = async (id) => {
+    try {
+      await axiosSecure.patch(`/submissions/${id}/status`, { status: 'rejected' })
+      setSubmissions(prev => prev.map(s => s._id === id ? { ...s, status: 'rejected' } : s))
+    } catch { toast.error('Failed') }
+  }
 
   const purchaseCoins = async (pack) => {
     try {
@@ -103,4 +135,4 @@ const DataProvider = ({ children }) => {
 }
 
 export default DataContext
-export { DataProvider } 
+export { DataProvider }
