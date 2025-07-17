@@ -1,10 +1,11 @@
 import React, { useRef, useContext } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faEnvelope, faLock, faImage } from '@fortawesome/free-solid-svg-icons'
+import { faEnvelope, faLock, faImage, faUpload } from '@fortawesome/free-solid-svg-icons'
 import BgImage from '../assets/bg-login.png'
 import { Link, useNavigate, useLocation } from 'react-router'
 import AuthContext from '../context/AuthContext.js'
 import { toast } from 'react-toastify'
+import { uploadImage } from '../api/uploadImg.js'
 
 const Signup = () => {
   const navigate = useNavigate()
@@ -37,7 +38,20 @@ const Signup = () => {
 
     const firstName = form.firstName.value
     const lastName = form.lastName.value
-    const photoURL = form.photoURL.value
+
+    const file = form.photoFile.files[0]
+    let photoURL = ''
+    if (file) {
+      try {
+        photoURL = await uploadImage(file)
+      } catch(err){
+        toast.error('Image upload failed')
+        return
+      }
+    } else {
+      toast.error('Please select a profile image')
+      return
+    }
     const email = form.email.value
     const password = form.password.value
     const selectedRole = form.role.value
@@ -117,17 +131,18 @@ const Signup = () => {
           </div>
 
           <div>
-            <label htmlFor="photoURL" className="mb-2 block text-xs font-medium text-gray-300">Profile Picture URL</label>
+            <label htmlFor="photoFile" className="mb-2 block text-xs font-medium text-gray-300">Profile Picture</label>
             <div className="relative">
               <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
-                <FontAwesomeIcon icon={faImage} />
+                <FontAwesomeIcon icon={faUpload} />
               </span>
               <input
-                id="photoURL"
-                name="photoURL"
-                placeholder="https://example.com/avatar.jpg"
+                id="photoFile"
+                name="photoFile"
+                type="file"
+                accept="image/*"
                 required
-                className="input input-bordered w-full bg-gray-800/60 placeholder-gray-400 text-white text-base"
+                className="file-input file-input-bordered w-full bg-gray-800/60 text-white" 
                 style={{paddingLeft:'2.5rem'}}
               />
             </div>
