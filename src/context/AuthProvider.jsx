@@ -88,7 +88,7 @@ const AuthProvider = ({ children }) => {
         try {
             const result = await signOut(auth);
             setLoading(false);
-            toast.success('Logged out successfully');
+            toast.success('Logged out successfully', { toastId: 'logout-success' });
             return result;
         }
         catch (error) {
