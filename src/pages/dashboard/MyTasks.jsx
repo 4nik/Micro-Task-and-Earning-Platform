@@ -88,7 +88,7 @@ const MyTasks = () => {
                                     <td>{task.payable_amount}</td>
                                     <td>{task.completion_date}</td>
                                     <td className="flex gap-2">
-                                        <button className="btn btn-xs btn-outline" onClick={() => openEdit(task)}>Update</button>
+                                        <button className="btn btn-xs" disabled={task.required_workers===0} onClick={() => openEdit(task)}>Update</button>
                                         <button onClick={() => handleDelete(task._id)} className="btn btn-xs btn-error text-white" disabled={loading}>Delete</button>
                                     </td>
                                 </tr>

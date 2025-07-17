@@ -14,6 +14,7 @@ const DataProvider = ({ children }) => {
   const [payments, setPayments] = useState([])
   const [withdrawals, setWithdrawals] = useState([])
   const [submissions, setSubmissions] = useState([])
+  const [notifications, setNotifications] = useState([])
 
 
   useEffect(() => {
@@ -22,13 +23,14 @@ const DataProvider = ({ children }) => {
 
     const load = async () => {
       try {
-        const [userRes, tasksRes, payRes, buyerSubsRes, workerSubsRes, workerWithRes] = await Promise.allSettled([
+        const [userRes, tasksRes, payRes, buyerSubsRes, workerSubsRes, workerWithRes, notifRes] = await Promise.allSettled([
           axiosSecure.get(`/users?email=${user.email}`),
           axiosSecure.get('/tasks'),
           axiosSecure.get(`/payments/${user.email}`),
           axiosSecure.get(`/submissions/buyer/${user.email}`),
           axiosSecure.get(`/submissions/worker/${user.email}`),
           axiosSecure.get(`/withdrawals/worker/${user.email}`),
+          axiosSecure.get(`/notifications/${user.email}`),
         ])
 
         if (userRes.status === 'fulfilled') {
@@ -56,6 +58,10 @@ const DataProvider = ({ children }) => {
 
         if (workerWithRes.status === 'fulfilled') {
           setWithdrawals(workerWithRes.value.data)
+        }
+
+        if (notifRes.status === 'fulfilled') {
+          setNotifications(notifRes.value.data)
         }
       } catch (err) { console.error(err) }
     }
@@ -134,7 +140,7 @@ const DataProvider = ({ children }) => {
   }
 
   return (
-    <DataContext.Provider value={{ coins, tasks, payments, withdrawals, submissions, addTask, updateTask, deleteTask, addSubmission, approveSubmission, rejectSubmission, purchaseCoins, withdrawCoins, approveWithdrawal }}>
+    <DataContext.Provider value={{ coins, tasks, payments, withdrawals, submissions, notifications, addTask, updateTask, deleteTask, addSubmission, approveSubmission, rejectSubmission, purchaseCoins, withdrawCoins, approveWithdrawal }}>
       {children}
     </DataContext.Provider>
   )
