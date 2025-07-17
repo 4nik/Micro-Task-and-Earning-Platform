@@ -47,7 +47,7 @@ const ManageTasks = () => {
             {tasks.map((t, idx) => (
               <tr key={t._id}>
                 <td>{idx + 1}</td>
-                <td>{t.title || t.name}</td>
+                <td>{t.task_title}</td>
                 <td>{t.category || 'N/A'}</td>
                 <td>{t.required_workers}</td>
                 <td>{t.payable_amount}</td>
