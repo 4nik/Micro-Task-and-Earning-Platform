@@ -4,6 +4,7 @@ import Signin from "../pages/Signin.jsx";
 import MainLayout from "../layouts/MainLayout.jsx";
 import Home from "../pages/Home.jsx";
 import DashboardLayout from "../layouts/DashboardLayout.jsx";
+import PrivateRoute from "../routes/PrivateRoute.jsx";
 import DashboardHome from "../pages/dashboard/DashboardHome.jsx";
 import ManageUsers from "../pages/dashboard/ManageUsers.jsx";
 import ManageTasks from "../pages/dashboard/ManageTasks.jsx";
@@ -52,7 +53,7 @@ const router = createBrowserRouter([
     },
     {
         path: "/dashboard",
-        Component: DashboardLayout,
+        element: <PrivateRoute><DashboardLayout /></PrivateRoute>,
         children: [
             {
                 index: true,
