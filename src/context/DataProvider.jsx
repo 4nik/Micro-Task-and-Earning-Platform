@@ -1,96 +1,105 @@
-import React, { createContext, useEffect, useState } from 'react'
+import React, { createContext, useEffect, useState, useContext } from 'react'
+import AuthContext from './AuthContext'
+import useAxiosSecure from '../hooks/useAxiosSecure'
 import { toast } from 'react-toastify'
 
 const DataContext = createContext(null)
 
 const DataProvider = ({ children }) => {
-    // TODO: Replace with real backend
-    const [coins, setCoins] = useState(() => parseInt(localStorage.getItem('coins')) || 0)
-    const [tasks, setTasks] = useState(() => JSON.parse(localStorage.getItem('tasks') || '[]'))
-    const [submissions, setSubmissions] = useState(() => JSON.parse(localStorage.getItem('submissions') || '[]'))
-    const [payments, setPayments] = useState(() => JSON.parse(localStorage.getItem('payments') || '[]'))
-    const [withdrawals, setWithdrawals] = useState(() => JSON.parse(localStorage.getItem('withdrawals') || '[]'))
+  const { user } = useContext(AuthContext)
+  const axiosSecure = useAxiosSecure()
 
-    // TODO: Replace with real backend
-    useEffect(() => { localStorage.setItem('coins', coins) }, [coins])
-    useEffect(() => { localStorage.setItem('tasks', JSON.stringify(tasks)) }, [tasks])
-    useEffect(() => { localStorage.setItem('submissions', JSON.stringify(submissions)) }, [submissions])
-    useEffect(() => { localStorage.setItem('payments', JSON.stringify(payments)) }, [payments])
-    useEffect(() => { localStorage.setItem('withdrawals', JSON.stringify(withdrawals)) }, [withdrawals])
+  const [coins, setCoins] = useState(0)
+  const [tasks, setTasks] = useState([])
+  const [payments, setPayments] = useState([])
+  const [withdrawals, setWithdrawals] = useState([])
+  const [submissions, setSubmissions] = useState([])
 
-    // TODO: Replace with real backend
-    const uid = () => Date.now().toString()
 
-    const addTask = (task, cost) => {
-        if (cost > coins) return false
-        setCoins(prev => prev - cost)
-        setTasks(prev => [...prev, { ...task, id: uid(), createdAt: new Date().toISOString() }])
-        toast.success('Task added')
-        return true
+  useEffect(() => {
+    if (!user?.email) return
+
+    const load = async () => {
+      try {
+        const [usersRes, tasksRes, payRes] = await Promise.all([
+          axiosSecure.get('/users'),
+          axiosSecure.get('/tasks'),
+          axiosSecure.get(`/payments/${user.email}`)
+        ])
+        const me = usersRes.data.find(u => u.email === user.email)
+        setCoins(me?.coins || 0)
+        setTasks(tasksRes.data.filter(t => t.buyer_email === user.email))
+        setPayments(payRes.data)
+      } catch (err) { console.error(err) }
     }
+    load()
+  }, [user?.email])
 
-    const updateTask = (updated) => setTasks(prev => prev.map(t => t.id === updated.id ? updated : t))
-
-    const deleteTask = (id) => {
-        const t = tasks.find(t => t.id === id)
-        if (!t) return
-        // TODO: Replace with real backend
-        const remaining = (t.required_workers || 0) * (t.payable_amount || 0)
-        setCoins(prev => prev + remaining)
-        setTasks(prev => prev.filter(t => t.id !== id))
-        toast.success('Task deleted & coins refunded')
+  const addTask = async (task) => {
+    try {
+      const res = await axiosSecure.post('/tasks', task)
+      setTasks(prev => [...prev, res.data])
+      setCoins(prev => prev - task.cost)
+      return true
+    } catch {
+      toast.error('Failed to add task')
+      return false
     }
+  }
+  const updateTask = async (id, updatedFields) => {
+    try {
+      await axiosSecure.patch(`/tasks/${id}`, updatedFields)
+      setTasks(prev => prev.map(t => t._id === id ? { ...t, ...updatedFields } : t))
+    } catch { toast.error('Update failed') }
+  }
+  const deleteTask = async (t) => {
+    try {
+      await axiosSecure.delete(`/tasks/${t._id}`)
+      setTasks(prev => prev.filter(x => x._id !== t._id))
+      setCoins(prev => prev + t.cost)
+    } catch { toast.error('Delete failed') }
+  }
 
-    // TODO: Replace with real backend
-    const approveSubmission = (submissionId) => {
-        setSubmissions(prev => prev.map(s => s.id === submissionId ? { ...s, status: 'approved' } : s))
-        const sub = submissions.find(s => s.id === submissionId)
-        if (sub) {
-            // TODO: Replace with real backend
-        }
-    }
-    const rejectSubmission = (submissionId) => {
-        setSubmissions(prev => prev.map(s => s.id === submissionId ? { ...s, status: 'rejected' } : s))
-        const sub = submissions.find(s => s.id === submissionId)
-        if (sub) {
-            // TODO: Replace with real backend
-            setTasks(prev => prev.map(t => t.id === sub.taskId ? { ...t, required_workers: (t.required_workers || 0) + 1 } : t))
-        }
-    }
+  const addSubmission = async (data) => {
+    try {
+      await axiosSecure.post('/submissions', data)
+      toast.success('Submission sent')
+    } catch { toast.error('Failed') }
+  }
+  const approveSubmission = (id) => axiosSecure.patch(`/submissions/${id}/status`, { status: 'approved' })
+  const rejectSubmission = (id) => axiosSecure.patch(`/submissions/${id}/status`, { status: 'rejected' })
 
-    const purchaseCoins = (pack) => {
-        // TODO: Replace with real backend
-        setTimeout(() => {
-            setCoins(prev => prev + pack.coins)
-            setPayments(prev => [...prev, { id: uid(), ...pack, date: new Date().toISOString() }])
-            toast.success(`Purchased ${pack.coins} coins`)
-        }, 1000)
-    }
+  const purchaseCoins = async (pack) => {
+    try {
+      await axiosSecure.post('/payments', { coins: pack.coins, email: user.email })
+      setCoins(prev => prev + pack.coins)
+      toast.success(`Purchased ${pack.coins} coins`)
+    } catch { toast.error('Payment failed') }
+  }
 
-    const addSubmission = (submission) => {
-        setSubmissions(prev => [...prev, { id: uid(), status: 'pending', ...submission }])
-        // decrease required_workers by 1 on task
-        setTasks(prev => prev.map(t => t.id === submission.taskId ? { ...t, required_workers: Math.max((t.required_workers || 1) - 1, 0) } : t))
-        toast.success('Submission sent')
+  const withdrawCoins = async (req) => {
+    try {
+      await axiosSecure.post('/withdrawals', { coins: req.coins })
+      toast.success('Withdrawal requested')
+      return true
+    } catch {
+      toast.error('Failed')
+      return false
     }
+  }
+  const approveWithdrawal = async (id) => {
+    try {
+      await axiosSecure.patch(`/withdrawals/${id}/approve`)
+      setWithdrawals(prev => prev.filter(w => w._id !== id))
+      toast.success('Withdrawal approved')
+    } catch { toast.error('Failed') }
+  }
 
-    const withdrawCoins = (req) => {
-        const { coins: c } = req
-        if (c > coins || c < 200) {
-            toast.error('Invalid withdrawal amount')
-            return false
-        }
-        setCoins(prev => prev - c)
-        setWithdrawals(prev => [...prev, { id: uid(), status: 'pending', date: new Date().toISOString(), ...req }])
-        toast.success('Withdrawal request submitted')
-        return true
-    }
-
-    return (
-        <DataContext.Provider value={{ coins, tasks, submissions, payments, withdrawals, addTask, updateTask, deleteTask, addSubmission, approveSubmission, rejectSubmission, purchaseCoins, withdrawCoins }}>
-            {children}
-        </DataContext.Provider>
-    )
+  return (
+    <DataContext.Provider value={{ coins, tasks, payments, withdrawals, submissions, addTask, updateTask, deleteTask, addSubmission, approveSubmission, rejectSubmission, purchaseCoins, withdrawCoins, approveWithdrawal }}>
+      {children}
+    </DataContext.Provider>
+  )
 }
 
 export default DataContext
