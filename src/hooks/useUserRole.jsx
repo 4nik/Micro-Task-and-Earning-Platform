@@ -14,9 +14,8 @@ const useUserRole = () => {
     queryKey: ['userRole', user?.email],
     enabled: !authLoading && !!user?.email,
     queryFn: async () => {
-      // placeholder: get user by email (won't actually work on JSONPlaceholder)
-      if (user.email?.endsWith('admin.com')) return 'admin'
-      return 'buyer'
+      const res = await axiosSecure.get(`/users/${user.email}/role`)
+      return res.data.role || 'buyer'
     },
   })
 

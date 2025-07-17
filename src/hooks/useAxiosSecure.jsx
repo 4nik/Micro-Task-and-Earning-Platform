@@ -12,8 +12,6 @@ const useAxiosSecure = () => {
   const navigate = useNavigate()
   const { user, logOut } = useContext(AuthContext)
 
-  // No Authorization header; backend uses httpOnly cookie
-
   axiosSecure.interceptors.response.use(
     (res) => res,
     (error) => {
