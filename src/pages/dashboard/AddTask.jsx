@@ -3,6 +3,7 @@ import { toast } from 'react-toastify'
 import { useNavigate } from 'react-router'
 import useAxiosSecure from '../../hooks/useAxiosSecure'
 import AuthContext from '../../context/AuthContext'
+import DataContext from '../../context/DataProvider.jsx'
 
 const AddTask = () => {
   const [form, setForm] = useState({
@@ -20,8 +21,8 @@ const AddTask = () => {
   }
   const axiosSecure = useAxiosSecure()
   const { user } = useContext(AuthContext)
+  const { coins } = useContext(DataContext)
   const navigate = useNavigate()
-  const coins = parseInt(localStorage.getItem('coins') || '0')
 
   const handleSubmit = async e => {
     e.preventDefault()
@@ -42,8 +43,7 @@ const AddTask = () => {
         buyer_name: user?.displayName,
         cost: total
       })
-      // update coins in localStorage/UI
-      localStorage.setItem('coins', (coins - total).toString())
+      localStorage.setItem('coins', ((coins || 0) - total).toString())
       toast.success('Task added')
       setForm({ task_title: '', task_detail: '', required_workers: '', payable_amount: '', completion_date: '', submission_info: '', task_image_url: '' })
       navigate('/dashboard/my-tasks')
