@@ -47,16 +47,7 @@ const Signup = () => {
     if (!validatePassword(password)) return
 
     try {
-      const cred = await signUp(email, password, displayName, photoURL, selectedRole)
-      // TODO: replace with backend
-      if (cred?.user?.uid) {
-        // POST to backend placeholder
-        fetch('https://jsonplaceholder.typicode.com/users', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, role: selectedRole, created_at: new Date().toISOString() })
-        }).catch(() => { })
-      }
+      await signUp(email, password, displayName, photoURL, selectedRole.toLowerCase())
       navigate(from, { replace: true })
     } catch (error) {
       toast.error(error.message)
