@@ -1,13 +1,14 @@
 import React, { useContext } from 'react'
-import { Outlet, Link, NavLink } from 'react-router'
+import { Outlet, NavLink } from 'react-router'
 import AuthContext from '../context/AuthContext'
 import useUserRole from '../hooks/useUserRole'
-import DataContext from '../context/DataProvider.jsx'
+import DataContext, { DataProvider } from '../context/DataProvider.jsx'
 import logoImg from '../assets/micro-task-logo.png'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faBell } from '@fortawesome/free-solid-svg-icons'
 
-const DashboardLayout = () => {
+// separate content component
+const DashboardContent = () => {
     const { user } = useContext(AuthContext)
     const { coins } = useContext(DataContext)
     const { role: fetchedRole, roleLoading } = useUserRole()
@@ -85,5 +86,11 @@ const DashboardLayout = () => {
         </div>
     )
 }
+
+const DashboardLayout = () => (
+    <DataProvider>
+        <DashboardContent />
+    </DataProvider>
+)
 
 export default DashboardLayout 
