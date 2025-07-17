@@ -1,20 +1,22 @@
 import React, { useEffect, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCoins } from '@fortawesome/free-solid-svg-icons'
+import axios from 'axios'
 import workerPlaceholder from '../../assets/react.svg'
 
 const BestWorkers = () => {
   const [workers, setWorkers] = useState([])
 
   useEffect(() => {
-    // TODO: fetch real data from backend when ready
-    const dummy = Array.from({ length: 6 }).map((_, i) => ({
-      id: i + 1,
-      name: `Worker ${i + 1}`,
-      photo: workerPlaceholder,
-      coins: Math.floor(Math.random() * 1000 + 100),
-    }))
-    setWorkers(dummy)
+    const load = async () => {
+      try {
+        const res = await axios.get(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/top-workers?limit=6`)
+        setWorkers(res.data.map((w,i)=>({...w,id:i+1, photo: w.photoURL || workerPlaceholder, name: w.displayName})))
+      } catch {
+        setWorkers([])
+      }
+    }
+    load()
   }, [])
 
   return (
