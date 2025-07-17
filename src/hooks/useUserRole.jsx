@@ -14,8 +14,9 @@ const useUserRole = () => {
     queryKey: ['userRole', user?.email],
     enabled: !authLoading && !!user?.email,
     queryFn: async () => {
-      const res = await axiosSecure.get(`/users/${user.email}/role`)
-      return res.data.role || 'buyer'
+      const res = await axiosSecure.get(`/users?email=${user.email}`)
+      const data = Array.isArray(res.data) ? res.data[0] : res.data
+      return data?.role || 'buyer'
     },
   })
 
