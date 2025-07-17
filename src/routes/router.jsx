@@ -21,6 +21,7 @@ import MySubmissions from "../pages/dashboard/MySubmissions.jsx";
 import Withdrawals from "../pages/dashboard/Withdrawals.jsx";
 import AdminRoute from "../routes/AdminRoute.jsx";
 import Forbidden from "../pages/Forbidden.jsx";
+import ApprovedSubmissions from "../pages/dashboard/ApprovedSubmissions.jsx";
 
 const router = createBrowserRouter([
     {
@@ -110,6 +111,10 @@ const router = createBrowserRouter([
             {
                 path: "my-submissions",
                 Component: MySubmissions,
+            },
+            {
+                path: "approved-submissions",
+                Component: ApprovedSubmissions,
             },
             {
                 path: "withdrawals",

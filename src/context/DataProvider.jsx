@@ -17,17 +17,18 @@ const DataProvider = ({ children }) => {
 
 
   useEffect(() => {
-    // Wait until the auth state is fully resolved and JWT cookie has been issued
+
     if (authLoading || !user?.email) return
 
     const load = async () => {
       try {
-        const [userRes, tasksRes, payRes, buyerSubsRes, workerSubsRes] = await Promise.allSettled([
+        const [userRes, tasksRes, payRes, buyerSubsRes, workerSubsRes, workerWithRes] = await Promise.allSettled([
           axiosSecure.get(`/users?email=${user.email}`),
           axiosSecure.get('/tasks'),
           axiosSecure.get(`/payments/${user.email}`),
           axiosSecure.get(`/submissions/buyer/${user.email}`),
           axiosSecure.get(`/submissions/worker/${user.email}`),
+          axiosSecure.get(`/withdrawals/worker/${user.email}`),
         ])
 
         if (userRes.status === 'fulfilled') {
@@ -51,6 +52,10 @@ const DataProvider = ({ children }) => {
           const buyerSubs = buyerSubsRes.status === 'fulfilled' ? buyerSubsRes.value.data : []
           const workerSubs = workerSubsRes.status === 'fulfilled' ? workerSubsRes.value.data : []
           setSubmissions([...buyerSubs, ...workerSubs])
+        }
+
+        if (workerWithRes.status === 'fulfilled') {
+          setWithdrawals(workerWithRes.value.data)
         }
       } catch (err) { console.error(err) }
     }

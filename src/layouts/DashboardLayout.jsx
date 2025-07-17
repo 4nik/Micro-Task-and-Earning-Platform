@@ -24,7 +24,8 @@ const DashboardContent = () => {
             { to: '/dashboard/worker-home', label: 'Home' },
             { to: '/dashboard/task-list', label: 'Task List' },
             { to: '/dashboard/my-submissions', label: 'My Submissions' },
-            { to: '/dashboard/withdrawals', label: 'Withdrawals' }
+            { to: '/dashboard/withdrawals', label: 'Withdrawals' },
+            { to: '/dashboard/approved-submissions', label: 'Approved Submission' }
         ],
         Buyer: [
             { to: '/dashboard', label: 'Home' },
