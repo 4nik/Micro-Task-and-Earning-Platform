@@ -19,13 +19,16 @@ const PaymentHistory = () => {
               </tr>
             </thead>
             <tbody>
-              {payments.map(p => (
-                <tr key={p.id}>
-                  <td>{new Date(p.date).toLocaleString()}</td>
-                  <td>{p.coins}</td>
-                  <td>${p.amount}</td>
-                </tr>
-              ))}
+              {payments.map(p => {
+                const amt = p.amount ?? (p.coins ? (p.coins / 20).toFixed(2) : '')
+                return (
+                  <tr key={p._id || p.date}>
+                    <td>{new Date(p.date).toLocaleString()}</td>
+                    <td>{p.coins}</td>
+                    <td>${amt}</td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>

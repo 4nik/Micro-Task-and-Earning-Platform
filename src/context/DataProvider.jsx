@@ -103,7 +103,8 @@ const DataProvider = ({ children }) => {
 
   const purchaseCoins = async (pack) => {
     try {
-      await axiosSecure.post('/payments', { coins: pack.coins, email: user.email })
+      const res = await axiosSecure.post('/payments', { coins: pack.coins, amount: pack.amount, email: user.email })
+      setPayments(prev => [...prev, res.data])
       setCoins(prev => prev + pack.coins)
       toast.success(`Purchased ${pack.coins} coins`)
     } catch { toast.error('Payment failed') }
@@ -111,7 +112,7 @@ const DataProvider = ({ children }) => {
 
   const withdrawCoins = async (req) => {
     try {
-      await axiosSecure.post('/withdrawals', { coins: req.coins })
+      await axiosSecure.post('/withdrawals', req)
       toast.success('Withdrawal requested')
       return true
     } catch {
