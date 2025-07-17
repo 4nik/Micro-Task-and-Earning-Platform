@@ -1,5 +1,5 @@
 import React, { useContext } from 'react'
-import { Outlet, NavLink } from 'react-router'
+import { Outlet, NavLink, Link } from 'react-router'
 import AuthContext from '../context/AuthContext'
 import useUserRole from '../hooks/useUserRole'
 import DataContext, { DataProvider } from '../context/DataProvider.jsx'
@@ -60,7 +60,9 @@ const DashboardContent = () => {
         <div className="min-h-screen flex flex-col" data-theme="light">
             <header className="w-full flex items-center justify-between px-4 lg:px-8 py-3 bg-[#F8F5EF] shadow-sm border-b border-gray-200">
                 <div className="flex items-center gap-3">
-                    <img src={logoImg} alt="Microtask" className="h-8 w-auto" />
+                    <Link to="/">
+                        <img src={logoImg} alt="Microtask" className="h-8 w-auto" />
+                    </Link>
                     <h2 className="font-bold text-lg">Dashboard</h2>
                 </div>
                 <div className="ml-auto flex items-center gap-4 text-sm">
