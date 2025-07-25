@@ -11,7 +11,7 @@ import { useState, useEffect, useRef } from 'react'
 import useAxiosSecure from '../hooks/useAxiosSecure'
 
 const DashboardContent = () => {
-    const { user, logout } = useContext(AuthContext)
+    const { user, logOut } = useContext(AuthContext)
     const { coins, notifications } = useContext(DataContext)
     const { role: fetchedRole, roleLoading } = useUserRole()
     const stored = localStorage.getItem('current_role') || 'buyer'
@@ -123,7 +123,7 @@ const DashboardContent = () => {
                                         <button
                                             onClick={() => {
                                                 setShowProfileMenu(false)
-                                                logout()
+                                                logOut()
                                             }}
                                             className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 transition-colors text-red-600"
                                         >

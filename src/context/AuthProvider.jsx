@@ -72,6 +72,14 @@ const AuthProvider = ({ children }) => {
         setLoading(true);
         try {
             const result = await signInWithPopup(auth, googleProvider);
+            await axios
+                .post(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/users`, {
+                    email: result.user.email,
+                    displayName: result.user.displayName,
+                    photoURL: result.user.photoURL,
+                    role: 'worker',
+                }, { withCredentials: true })
+                .catch(() => { /* ignore “already exists” or other errors */ });
             await getJwt(result.user.email);
             setLoading(false);
             toast.success('Logged in with Google successfully');
