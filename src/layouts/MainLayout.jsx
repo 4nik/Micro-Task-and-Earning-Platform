@@ -1,6 +1,7 @@
 import React from 'react'
 import { Outlet } from 'react-router'
 import Navbar from '../components/Navbar'
+import Footer from '../components/Footer'
 import { DataProvider } from '../context/DataProvider.jsx'
 
 const MainLayout = () => {
@@ -9,6 +10,7 @@ const MainLayout = () => {
       <div>
         <Navbar />
         <Outlet />
+        <Footer />
       </div>
     </DataProvider>
   )

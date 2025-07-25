@@ -6,6 +6,7 @@ import DataContext, { DataProvider } from '../context/DataProvider.jsx'
 import logoImg from '../assets/micro-task-logo.png'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faBell } from '@fortawesome/free-solid-svg-icons'
+import { DashboardFooter } from '../components/Footer'
 import { useState, useEffect, useRef } from 'react'
 import useAxiosSecure from '../hooks/useAxiosSecure'
 
@@ -108,8 +109,7 @@ const DashboardContent = () => {
                     <Outlet />
                 </main>
             </div>
-
-            <footer className="p-4 text-center text-sm bg-base-200">© {new Date().getFullYear()} Microtask Platform</footer>
+            <DashboardFooter />
         </div>
     )
 }
