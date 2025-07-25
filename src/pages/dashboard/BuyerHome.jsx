@@ -5,7 +5,7 @@ const BuyerHome = () => {
   const { tasks, coins, payments } = useContext(DataContext)
   const totalTasks = tasks.length
   const pendingWorkers = tasks.reduce((acc, t) => acc + (t.required_workers || 0), 0)
-  const totalPaid = payments.reduce((acc, p) => acc + (p.coins || 0), 0)
+  const totalPaid = payments.filter(p => p.type === 'worker_payment').reduce((acc, p) => acc + (p.coins || 0), 0)
 
   return (
     <div className="space-y-6">
